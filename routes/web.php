@@ -179,3 +179,42 @@ Route::post(
     [BalitaController::class,'exportPdf'])
     ->name('hasil.pdf');
 });
+
+Route::get('/about', function () {
+    return view('about');
+})->middleware('auth');
+
+Route::post('/dataset/bagi', [BalitaController::class, 'bagiDataset'])
+    ->name('dataset.bagi');
+
+    Route::get(
+    '/evaluasi-model',
+    [BalitaController::class, 'evaluasiModel']
+)->name('evaluasi.model');
+
+use App\Models\Balita;
+
+Route::get('/training-csv', function () {
+
+    $data = Balita::where('dataset', 'training')
+        ->select(
+            'nama',
+            'tanggal_lahir',
+            'berat_badan',
+            'tinggi_badan',
+            'jenis_kelamin',
+            'status_gizi',
+            'tahun'
+        )
+        ->get();
+
+    $csv = "nama,tanggal_lahir,berat_badan,tinggi_badan,jenis_kelamin,status_gizi,tahun\n";
+
+    foreach ($data as $d) {
+        $csv .= "\"{$d->nama}\",{$d->tanggal_lahir},{$d->berat_badan},{$d->tinggi_badan},{$d->jenis_kelamin},{$d->status_gizi},{$d->tahun}\n";
+    }
+
+    return response($csv)
+        ->header('Content-Type', 'text/csv')
+        ->header('Content-Disposition', 'attachment; filename=training.csv');
+});

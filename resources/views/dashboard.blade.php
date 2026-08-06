@@ -28,6 +28,27 @@
 
     <div class="chart-card">
         <h3>Distribusi Data Balita</h3>
+
+        <div class="custom-legend">
+
+            <div class="legend-item">
+                <span class="legend-color umur"></span>
+                <span>Kategori Umur</span>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-color bb"></span>
+                <span>Kategori Berat Badan</span>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-color tb"></span>
+                <span>Kategori Tinggi Badan</span>
+            </div>
+
+        </div>
+
+        <canvas id="gabunganChart"></canvas>
         <canvas id="gabunganChart"></canvas>
     </div>
 
@@ -43,12 +64,13 @@
 
     <script>
 
-    // GABUNGAN
-    new Chart(
-        document.getElementById('gabunganChart'), {
-            type:'bar',
-            data:{
-                labels:[
+    // GRAFIK DISTRIBUSI DATA BALITA
+new Chart(
+    document.getElementById('gabunganChart'),
+    {
+        type: 'bar',
+        data: {
+            labels: [
                 'Bayi',
                 'Balita Awal',
                 'Balita Lanjut',
@@ -60,11 +82,12 @@
                 'Pendek',
                 'Normal',
                 'Tinggi'
-                ],
+            ],
 
-                datasets:[{
-                    label:'Jumlah Balita',
-                    data:[
+            datasets: [{
+                label: 'Jumlah Balita',
+
+                data: [
                     {{ $bayi }},
                     {{ $balitaAwal }},
                     {{ $balitaLanjut }},
@@ -76,29 +99,74 @@
                     {{ $tbPendek }},
                     {{ $tbNormal }},
                     {{ $tbTinggi }}
-                    ],
+                ],
 
-                    backgroundColor:[
+                backgroundColor: [
+
+                    /* ==========================
+                       KATEGORI UMUR (KUNING)
+                    ========================== */
+                    '#F1C40F',
+                    '#F1C40F',
+                    '#F1C40F',
+
+                    /* ==========================
+                       KATEGORI BERAT BADAN (BIRU)
+                    ========================== */
+                    '#3498DB',
+                    '#3498DB',
+                    '#3498DB',
+
+                    /* ==========================
+                       KATEGORI TINGGI BADAN (UNGU)
+                    ========================== */
+                    '#9B59B6',
+                    '#9B59B6',
+                    '#9B59B6'
+
+                ],
+
+                borderColor: [
+
                     /* UMUR */
-                    '#0984E3', // biru
-                    '#0984E3', // biru
-                    '#0984E3', // biru
+                    '#D4AC0D',
+                    '#D4AC0D',
+                    '#D4AC0D',
 
-                    /* BB */
-                    '#0984E3', // biru
-                    '#0984E3', // biru
-                    '#0984E3', // biru
+                    /* BERAT BADAN */
+                    '#2980B9',
+                    '#2980B9',
+                    '#2980B9',
 
-                    /* TB */
-                    '#0984E3', // biru
-                    '#0984E3', // biru
-                    '#0984E3', // biru
-                    ]
-                }]
+                    /* TINGGI BADAN */
+                    '#8E44AD',
+                    '#8E44AD',
+                    '#8E44AD'
+
+                ],
+
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
             }
-         }
-    );
-
+        }
+    }
+);
     // PIE STATUS GIZI
     new Chart(
         document.getElementById('giziChart'), {

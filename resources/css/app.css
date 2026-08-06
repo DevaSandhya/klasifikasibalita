@@ -242,31 +242,91 @@ footer {
 }
 
 /* SIDEBAR */
-.sidebar {
-    width: 220px;
-    background: #27ae60;
-    color: white;
-    padding: 20px;
+.sidebar{
+    width:220px;
+    min-height:100vh;
+    background:#27ae60;
+    padding:25px 20px;
+
+    display:flex;
+    flex-direction:column;
 }
 
-.sidebar h2 {
-    margin-bottom: 30px;
+.sidebar h2{
+    color:#fff;
+    text-align:center;
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:40px;
 }
 
-.sidebar ul {
-    list-style: none;
+.sidebar-menu{
+    list-style:none;
+    padding:0;
+    margin:0;
 }
 
-.sidebar ul li {
-    padding: 12px;
-    border-radius: 6px;
-    margin-bottom: 10px;
-    cursor: pointer;
+.sidebar-menu li{
+    margin-bottom:15px;
 }
 
-.sidebar ul li:hover,
-.sidebar ul li.active {
-    background: #2ecc71;
+.sidebar-menu li a{
+    display:block;
+    padding:14px 18px;
+    border-radius:10px;
+
+    color:#fff;
+    text-decoration:none;
+    font-size:18px;
+    font-weight:500;
+
+    transition:.3s;
+}
+
+.sidebar-menu li a:hover{
+    background:#39d67a;
+}
+
+.sidebar-menu li.active a{
+    background:#39d67a;
+}
+
+/* =========================
+   LOGOUT BUTTON
+========================= */
+
+.logout-item{
+    margin-top:15px;
+}
+
+.logout-item form{
+    width:100%;
+}
+
+.logout-btn{
+    width:100%;
+    padding:14px;
+
+    background:#ef4444;
+    color:#fff;
+
+    border:none;
+    border-radius:10px;
+
+    font-size:16px;
+    font-weight:600;
+    font-family:'Poppins', sans-serif;
+
+    cursor:pointer;
+    transition:.3s;
+}
+
+.logout-btn:hover{
+    background:#dc2626;
+}
+
+.logout-btn:focus{
+    outline:none;
 }
 
 /* MAIN */
@@ -410,15 +470,6 @@ table tbody tr {
     display: block;
 }
 
-.logout-btn {
-    background: none;
-    border: none;
-    color: white;
-    cursor: pointer;
-    width: 100%;
-    text-align: left;
-    padding: 0;
-}
 .card-page {
     background: white;
     padding: 20px;
@@ -426,17 +477,7 @@ table tbody tr {
     margin-top: 15px;
     box-shadow: 0 5px 15px rgba(0,0,0,0.05);
 }
-.logout-btn{
-    width:100%;
-    background:none;
-    border:none;
-    color:white;
-    font-size:inherit;
-    font-family:inherit;
-    text-align:left;
-    padding:0;
-    cursor:pointer;
-}
+
 .info-box{
     background:#eafaf1;
     padding:12px;
@@ -499,11 +540,8 @@ table tbody tr {
     color:white;
 }
 /* HILANGKAN BORDER/FOCUS SAAT DIKLIK */
-.sidebar ul li a,
-.sidebar ul li,
-.logout-btn{
+.sidebar ul li{
     outline:none;
-    border:none;
     box-shadow:none;
     -webkit-tap-highlight-color: transparent;
 }
@@ -937,4 +975,83 @@ color:#666;
 
 .btn-action:hover{
     background: #28ad5c;
+}
+
+/* ===========================
+   ABOUT PAGE
+=========================== */
+
+.card-page h2{
+    color:#27ae60;
+    margin-bottom:20px;
+}
+
+.card-page h3{
+    margin-top:25px;
+    margin-bottom:10px;
+    color:#2c3e50;
+}
+
+.card-page p{
+    line-height:1.8;
+    color:#555;
+    text-align:justify;
+}
+
+.card-page ul{
+    margin-left:25px;
+    line-height:2;
+}
+
+.card-page table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+.card-page table td{
+    border:1px solid #ddd;
+    padding:10px;
+}
+
+.card-page table tr:nth-child(even){
+    background:#f8f8f8;
+}
+
+/* ==========================
+   CUSTOM LEGEND CHART
+========================== */
+
+.custom-legend{
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+}
+
+.legend-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:15px;
+    font-weight:500;
+}
+
+.legend-color{
+    width:22px;
+    height:12px;
+    border-radius:4px;
+}
+
+.legend-color.umur{
+    background:#F1C40F;
+}
+
+.legend-color.bb{
+    background:#3498DB;
+}
+
+.legend-color.tb{
+    background:#9B59B6;
 }

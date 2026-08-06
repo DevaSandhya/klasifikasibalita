@@ -120,7 +120,7 @@ class BalitaController extends Controller {
         // =========================
         // FORM EDIT
         // =========================
-        public function edit($id) {
+        public function edit(int $id) {
             $balita = Balita::findOrFail($id);
 
             return view(
@@ -132,97 +132,56 @@ class BalitaController extends Controller {
         // =========================
         // UPDATE DATA
         // =========================
-        public function update(Request $request, $id) {
+        public function update(Request $request, int $id) {
             $request->validate([
-
                 'nama' => 'required',
-
-                'tanggal_lahir' =>
-                'required|date',
-
-                'berat_badan' =>
-                'required|numeric',
-
-                'tinggi_badan' =>
-                'required|numeric',
-
-                'jenis_kelamin' =>
-                'required',
-
-                'status_gizi' =>
-                'required',
-
-                'tahun' =>
-                'required'
-
+                'tanggal_lahir' => 'required|date',
+                'berat_badan' => 'required|numeric',
+                'tinggi_badan' => 'required|numeric',
+                'jenis_kelamin' => 'required',
+                'status_gizi' => 'required',
+                'tahun' => 'required'
             ]);
 
-            $balita =
-
-                Balita::findOrFail($id);
+            $balita = Balita::findOrFail($id);
 
             $balita->update([
-
-                'nama' =>
-                $request->nama,
-
-                'tanggal_lahir' =>
-                $request->tanggal_lahir,
-
-                'berat_badan' =>
-                $request->berat_badan,
-
-                'tinggi_badan' =>
-                $request->tinggi_badan,
-
-                'jenis_kelamin' =>
-                $request->jenis_kelamin,
-
-                'status_gizi' =>
-                $request->status_gizi,
-
-                'tahun' =>
-                $request->tahun
-
+                'nama' => $request->nama,
+                'tanggal_lahir' => $request->tanggal_lahir,
+                'berat_badan' => $request->berat_badan,
+                'tinggi_badan' => $request->tinggi_badan,
+                'jenis_kelamin' => $request->jenis_kelamin,
+                'status_gizi' => $request->status_gizi,
+                'tahun' => $request->tahun
             ]);
 
             return redirect()
-                ->route(
-                    'balita.index',
-                    [
-                        'tahun'=>$request->tahun
-                    ]
-                )
-                ->with(
-                    'success',
-                    'Data berhasil diupdate'
-                );
+                ->route('balita.index', [
+                    'tahun' => $request->tahun
+                ])
+                ->with('success', 'Data berhasil diupdate');
         }
 
         // =========================
         // HAPUS DATA
         // =========================
-        public function destroy($id) {
-            $balita =
-
-                Balita::findOrFail($id);
+        public function destroy(int $id)
+        {
+            $balita = Balita::findOrFail($id);
 
             $balita->delete();
 
             return redirect()
                 ->back()
-                ->with(
-                    'success',
-                    'Data berhasil dihapus'
-                );
+                ->with('success', 'Data berhasil dihapus');
         }
 
         // =========================
         // DATA LATIH
         // =========================
         public function dataLatih(Request $request) {
-            // Ambil semua data
-            $dataLatih = Balita::all();
+            // Ambil hanya data training
+            $dataLatih = Balita::where('dataset', 'training')->get();
 
             // Jika ada pencarian
             if ($request->filled('search')) {
@@ -310,8 +269,79 @@ class BalitaController extends Controller {
     // =========================
     // DATA UJI
     // =========================
-    public function dataUji() {
-        return view('uji.index');
+    public function dataUji(Request $request) {
+        $dataUji = Balita::where('dataset', 'testing')->paginate(100);
+
+        return view('uji.index', compact('dataUji'));
+    }
+
+    public function evaluasiModel() {
+        set_time_limit(300);
+        $dataTraining = Balita::where('dataset', 'training')->get();
+        $dataTesting = Balita::where('dataset', 'testing')->get();
+
+        $hasilEvaluasi = [];
+
+        $benar = 0;
+        $salah = 0;
+
+        foreach ($dataTesting as $testing) {
+
+            // Hitung umur (bulan)
+            $tanggalAcuan = Carbon::create($testing->tahun, 12, 31);
+
+            $umur = Carbon::parse($testing->tanggal_lahir)
+                ->diffInMonths($tanggalAcuan);
+                
+            // Prediksi menggunakan Naive Bayes
+            $hasilPrediksi = $this->hitungNaiveBayes(
+                $umur,
+                $testing->berat_badan,
+                $testing->tinggi_badan,
+                $dataTraining
+            );
+
+            $prediksi = $hasilPrediksi['hasil'];
+            $aktual = $testing->status_gizi;
+
+            if ($prediksi == $aktual) {
+                $benar++;
+                $status = 'Benar';
+            } else {
+                $salah++;
+                $status = 'Salah';
+            }
+
+            $hasilEvaluasi[] = [
+                'nama' => $testing->nama,
+                'aktual' => $aktual,
+                'prediksi' => $prediksi,
+                'status' => $status,
+            ];
+        }
+
+        // ==========================
+        // HITUNG AKURASI
+        // ==========================
+        $totalTesting = $dataTesting->count();
+
+        $akurasi = $totalTesting > 0
+            ? round(($benar / $totalTesting) * 100, 2)
+            : 0;
+
+        $errorRate = $totalTesting > 0
+            ? round(($salah / $totalTesting) * 100, 2)
+            : 0;
+
+        return view('evaluasi.index', compact(
+            'dataTraining',
+            'dataTesting',
+            'hasilEvaluasi',
+            'benar',
+            'salah',
+            'akurasi',
+            'errorRate'
+        ));
     }
 
     // =========================
@@ -319,6 +349,150 @@ class BalitaController extends Controller {
     // =========================
     public function klasifikasi() {
         return view('klasifikasi.index');
+    }
+
+    private function kategoriUmur($umur) {
+        if ($umur <= 12) {
+            return 'Bayi';
+        } elseif ($umur <= 36) {
+            return 'Balita Awal';
+        }
+
+        return 'Balita Lanjut';
+    }
+
+    private function kategoriBB($bb) {
+        if ($bb < 10) {
+            return 'BB Kurang';
+        } elseif ($bb <= 15) {
+            return 'BB Sedang';
+        }
+
+        return 'BB Lebih';
+    }
+
+    private function kategoriTB($tb) {
+        if ($tb < 80) {
+            return 'Pendek';
+        } elseif ($tb <= 100) {
+            return 'Normal';
+        }
+
+        return 'Tinggi';
+    }
+
+    private function hitungNaiveBayes($umur, $bb, $tb, $dataLatih) {
+        // Kategori input
+        $k_umur = $this->kategoriUmur($umur);
+        $k_bb = $this->kategoriBB($bb);
+        $k_tb = $this->kategoriTB($tb);
+
+        $total = $dataLatih->count();
+
+        if ($total == 0) {
+            return null;
+        }
+
+        $kelas = ['Baik', 'Kurang', 'Buruk', 'Lebih'];
+
+        $prior = [];
+        $prob = [];
+        $debug = [];
+
+        foreach ($kelas as $k) {
+
+            $dataKelas = $dataLatih->where('status_gizi', $k)->values();
+
+            $kategoriUmurData = [];
+            $kategoriBBData = [];
+            $kategoriTBData = [];
+
+            foreach ($dataKelas as $item) {
+
+                $tanggalAcuan = Carbon::create($item->tahun, 12, 31);
+
+                $umurData = (int) Carbon::parse($item->tanggal_lahir)
+                    ->diffInMonths($tanggalAcuan);
+
+                $kategoriUmurData[] = $this->kategoriUmur($umurData);
+                $kategoriBBData[] = $this->kategoriBB($item->berat_badan);
+                $kategoriTBData[] = $this->kategoriTB($item->tinggi_badan);
+            }
+
+            $jumlahKelas = $dataKelas->count();
+
+            $prior[$k] = $jumlahKelas / $total;
+
+            if ($jumlahKelas == 0) {
+                $prob[$k] = 0;
+                continue;
+            }
+
+            // =====================
+            // UMUR
+            // =====================
+            $countUmur = collect($kategoriUmurData)
+            ->filter(function ($v) use ($k_umur) {
+                return $v == $k_umur;
+            })
+            ->count();
+
+            // =====================
+            // BERAT BADAN
+            // =====================
+            $countBB = collect($kategoriBBData)
+            ->filter(function ($v) use ($k_bb) {
+                return $v == $k_bb;
+            })
+            ->count();
+
+            // =====================
+            // TINGGI BADAN
+            // =====================
+            $countTB = collect($kategoriTBData)
+            ->filter(function ($v) use ($k_tb) {
+                return $v == $k_tb;
+            })
+            ->count();
+
+            // =====================
+            // LAPLACE SMOOTHING
+            // =====================
+            $likelihoodUmur = ($countUmur + 1) / ($jumlahKelas + 3);
+            $likelihoodBB = ($countBB + 1) / ($jumlahKelas + 3);
+            $likelihoodTB = ($countTB + 1) / ($jumlahKelas + 3);
+
+            // =====================
+            // POSTERIOR
+            // =====================
+            $posterior =
+                $prior[$k] *
+                $likelihoodUmur *
+                $likelihoodBB *
+                $likelihoodTB;
+
+            $prob[$k] = $posterior;
+
+            $debug[$k] = [
+                'prior' => $prior[$k],
+                'jumlahKelas' => $jumlahKelas,
+                'countUmur' => $countUmur,
+                'countBB' => $countBB,
+                'countTB' => $countTB,
+                'likelihoodUmur' => $likelihoodUmur,
+                'likelihoodBB' => $likelihoodBB,
+                'likelihoodTB' => $likelihoodTB,
+                'posterior' => $posterior,
+            ];
+        }
+
+        $hasilAkhir = array_keys($prob, max($prob))[0];
+
+        return [
+            'hasil' => $hasilAkhir,
+            'probabilitas' => $prob,
+            'debug' => $debug
+        ];
     }
 
     // =========================
@@ -336,174 +510,36 @@ class BalitaController extends Controller {
         // =========================
 
         // UMUR (bulan)
-        if ($request->umur <= 12) {
-            $k_umur = 'Bayi';
-        } elseif ($request->umur <= 36) {
-            $k_umur = 'Balita Awal';
-        } else {
-            $k_umur = 'Balita Lanjut';
-        }
+        $k_umur = $this->kategoriUmur($request->umur);
 
         // BERAT BADAN (kg)
-        if ($request->bb < 10) {
-            $k_bb = 'BB Kurang';
-        } elseif ($request->bb <= 15) {
-            $k_bb = 'BB Sedang';
-        } else {
-            $k_bb = 'BB Lebih';
-        }
+        $k_bb = $this->kategoriBB($request->bb);
 
         // TINGGI BADAN (cm)
-        if ($request->tb < 80) {
-            $k_tb = 'Pendek';
-        } elseif ($request->tb <= 100) {
-            $k_tb = 'Normal';
-        } else {
-            $k_tb = 'Tinggi';
-        }
+        $k_tb = $this->kategoriTB($request->tb);
 
         // =========================
         // DATA LATIH
-        // =========================
-        $dataLatih = Balita::all();
+        $dataLatih = Balita::where('dataset', 'training')->get();
 
-        $total = $dataLatih->count();
+        $hasilPerhitungan = $this->hitungNaiveBayes(
+            $request->umur,
+            $request->bb,
+            $request->tb,
+            $dataLatih
+        );
 
-        if ($total == 0) {
+        if (!$hasilPerhitungan) {
             return back()->with('error', 'Data latih kosong.');
         }
 
-        // =========================
-        // KELAS
-        // =========================
-        $kelas = ['Baik', 'Kurang', 'Buruk', 'Lebih'];
-
-        // =========================
-        // PRIOR
-        // =========================
-        $prior = [];
-
-        foreach ($kelas as $k) {
-            $prior[$k] =
-                $dataLatih->where('status_gizi', $k)->count() / $total;
-        }
-
-        // =========================
-        // PROBABILITAS
-        // =========================
-        $prob = [];
-        $debug = [];
-
-        foreach ($kelas as $k) {
-            $dataKelas =
-                $dataLatih->where('status_gizi', $k);
-                $jumlahKelas = $dataKelas->count();
-                    if ($jumlahKelas == 0) {
-                        $prob[$k] = 0;
-                        continue;
-                    }
-
-                    // =========================
-                    // UMUR
-                    // =========================
-                    $countUmur = $dataKelas->filter(function ($item) use ($k_umur) {
-                        $tahunData = $item->tahun;
-
-                        $tanggalAcuan = Carbon::create(
-                            $tahunData,
-                            12,
-                            31
-                        );
-
-                        $umur = Carbon::parse(
-                            $item->tanggal_lahir
-                        )->diffInMonths($tanggalAcuan);
-
-                        if ($umur <= 12) {
-                            $kat = 'Bayi';
-                        } elseif ($umur <= 36) {
-                            $kat = 'Balita Awal';
-                        } else {
-                            $kat = 'Balita Lanjut';
-                        }
-
-                        return $kat == $k_umur;
-
-                    })->count();
-
-                    // =========================
-                    // BERAT BADAN
-                    // =========================
-                    $countBB = $dataKelas->filter(function ($item) use ($k_bb) {
-
-                        if ($item->berat_badan < 10) {
-                            $kat = 'BB Kurang';
-                        } elseif ($item->berat_badan <= 15) {
-                            $kat = 'BB Sedang';
-                        } else {
-                            $kat = 'BB Lebih';
-                        }
-
-                        return $kat == $k_bb;
-
-                    })->count();
-
-                    // =========================
-                    // TINGGI BADAN
-                    // =========================
-                    $countTB = $dataKelas->filter(function ($item) use ($k_tb) {
-
-                        if ($item->tinggi_badan < 80) {
-                            $kat = 'Pendek';
-                        } elseif ($item->tinggi_badan <= 100) {
-                            $kat = 'Normal';
-                        } else {
-                            $kat = 'Tinggi';
-                        }
-
-                        return $kat == $k_tb;
-
-                    })->count();
-
-                    // =========================
-                    // LAPLACE SMOOTHING
-                    // =========================
-                    $jumlahKategoriUmur = 3;
-                    $jumlahKategoriBB = 3;
-                    $jumlahKategoriTB = 3;
-
-                    $likelihoodUmur = ($countUmur + 1) / ($jumlahKelas + $jumlahKategoriUmur);
-                    $likelihoodBB = ($countBB + 1) / ($jumlahKelas + $jumlahKategoriBB);
-                    $likelihoodTB = ($countTB + 1) / ($jumlahKelas + $jumlahKategoriTB);
-
-                    // =========================
-                    // POSTERIOR
-                    // =========================
-                    $posterior =
-                    $prior[$k] *
-                    $likelihoodUmur *
-                    $likelihoodBB *
-                    $likelihoodTB;
-
-                    $prob[$k] = $posterior;
-
-                    $debug[$k] = [
-                        'prior' => $prior[$k],
-                        'jumlahKelas' => $jumlahKelas,
-                        'countUmur' => $countUmur,
-                        'countBB' => $countBB,
-                        'countTB' => $countTB,
-                        'likelihoodUmur' => $likelihoodUmur,
-                        'likelihoodBB' => $likelihoodBB,
-                        'likelihoodTB' => $likelihoodTB,
-                        'posterior' => $posterior,
-                    ];                                    
-        }
-
+        $prob = $hasilPerhitungan['probabilitas'];
+        $debug = $hasilPerhitungan['debug'];
+        $hasilAkhir = $hasilPerhitungan['hasil'];
+        
         // =========================
         // HASIL AKHIR
         // =========================       
-        $hasilAkhir = array_keys($prob, max($prob))[0];
         $hasil = [(object)[
             'umur_input' => $request->umur,
             'bb_input' => $request->bb,
@@ -561,5 +597,34 @@ class BalitaController extends Controller {
             'success',
             'Data tahun '.$request->tahun.' berhasil dihapus'
         );
+    }
+
+    public function bagiDataset() {
+        // Reset semua dataset
+        Balita::query()->update([
+            'dataset' => null
+        ]);
+
+        // Ambil semua data secara acak
+        $data = Balita::inRandomOrder()->get();
+
+        // Hitung jumlah training (80%)
+        $jumlahTraining = floor($data->count() * 0.8);
+
+        // Simpan sebagai training
+        foreach ($data->take($jumlahTraining) as $balita) {
+            $balita->update([
+                'dataset' => 'training'
+            ]);
+        }
+
+        // Simpan sebagai testing
+        foreach ($data->skip($jumlahTraining) as $balita) {
+            $balita->update([
+                'dataset' => 'testing'
+            ]);
+        }
+
+        return back()->with('success', 'Pembagian dataset berhasil.');
     }
 }

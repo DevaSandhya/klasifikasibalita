@@ -10,12 +10,13 @@ class Balita extends Model
     use HasFactory;
 
     protected $fillable = [
-    'nama',
-    'tanggal_lahir',
-    'berat_badan',
-    'tinggi_badan',
-    'jenis_kelamin',
-    'status_gizi',
-    'tahun'
+        'nama',
+        'tanggal_lahir',
+        'berat_badan',
+        'tinggi_badan',
+        'jenis_kelamin',
+        'status_gizi',
+        'tahun',
+        'dataset'   // <-- tambahkan ini
     ];
 }

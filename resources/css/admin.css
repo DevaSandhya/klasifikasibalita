@@ -116,28 +116,6 @@ body{
     margin-top:10px;
 }
 
-.inline-form{
-display:flex;
-gap:10px;
-align-items:center;
-flex-wrap:wrap;
-}
-
-.form-group{
-margin-bottom:15px;
-}
-
-.table-header{
-display:flex;
-justify-content:space-between;
-align-items:center;
-margin-bottom:20px;
-}
-
-.table-container{
-overflow-x:auto;
-}
-
 .info-box{
 background:#dbeafe;
 padding:15px;
@@ -150,11 +128,6 @@ color:#1e40af;
 display:flex;
 align-items:center;
 gap:10px;
-}
-
-.table-admin{
-width:100%;
-border-collapse:collapse;
 }
 
 .table-admin th{
@@ -172,95 +145,117 @@ border-bottom:1px solid #e5e7eb;
 background:#f8fafc;
 }
 
-/* PAGINATION FIX */
-
-/* PAGINATION FIX */
+/* =========================
+   PAGINATION
+========================= */
 
 .pagination-wrapper{
-    margin:20px 0;
+    width:100%;
+    margin:25px auto;
     display:flex;
     flex-direction:column;
     align-items:center;
+    justify-content:center;
 }
 
 .pagination-info{
+    width:100%;
+    text-align:center;
     margin-bottom:15px;
-    font-size:14px;
+    font-size:15px;
     color:#64748b;
+    font-weight:500;
 }
 
-.pagination-wrapper nav{
-    margin-top:10px;
+/* Hilangkan informasi bawaan Laravel */
+.pagination-wrapper nav > div:first-child{
+    display:none;
 }
 
+/* Container pagination */
 .pagination-wrapper nav{
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* Container ul */
+.pagination-wrapper nav > div:last-child{
+    width:100%;
     display:flex;
     justify-content:center;
 }
 
-.pagination-wrapper nav > div:first-child{
-    display:none; /* sembunyikan Showing bawaan Laravel */
-}
-
 .pagination-wrapper ul{
-    display:flex !important;
+    display:flex;
+    justify-content:center;
     align-items:center;
     list-style:none;
-    gap:6px;
+    margin:0 auto;
     padding:0;
-    margin:0;
+    gap:4px;
 }
 
+/* Item */
 .pagination-wrapper li{
     list-style:none;
 }
 
+/* Button */
 .pagination-wrapper a,
 .pagination-wrapper span{
-    padding:8px 14px;
+    min-width:42px;
+    height:40px;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    padding:0 12px;
+
     border:1px solid #d1d5db;
-    border-radius:8px;
-    text-decoration:none;
+    border-radius:10px;
+
+    background:#f3f4f6;
     color:#334155;
-    background:white;
+
+    text-decoration:none;
+    transition:.2s;
 }
 
+/* Hover */
 .pagination-wrapper a:hover{
     background:#22c55e;
-    color:white;
+    color:#fff;
+    border-color:#22c55e;
 }
 
+/* Active */
 .pagination-wrapper [aria-current="page"] span{
     background:#22c55e !important;
-    color:white !important;
-    border:none;
+    color:#fff !important;
+    border-color:#22c55e !important;
 }
 
-/* FIX SVG PANAH */
+/* Icon */
 .pagination-wrapper svg{
     width:16px !important;
     height:16px !important;
-    max-width:16px !important;
-    max-height:16px !important;
 }
 
+/* Hilangkan text Previous & Next bawaan */
+.pagination-wrapper .sm\:hidden{
+    display:none;
+}
+
+/* Hilangkan paragraf bawaan */
 .pagination-wrapper p{
     display:none;
 }
-.pagination-info{
-    font-size:14px;
-    color:#64748b;
-}
-
 
 h1,h2,h3,h4,h5,h6,p,a,span,div{
     user-select:none;
-}
-
-.table-admin{
-    width:100%;
-    border-collapse:collapse;
-    table-layout:fixed; /* penting */
 }
 
 .table-admin th,
@@ -315,24 +310,6 @@ h1,h2,h3,h4,h5,h6,p,a,span,div{
     width:20%;
 }
 
-.btn-blue{
-
-background:#3b82f6;
-color:white;
-padding:10px 15px;
-border-radius:10px;
-text-decoration:none;
-border:none;
-
-}
-
-.btn-blue:hover{
-
-background:#2563eb;
-
-}
-
-
 .btn-edit{
 
 background:#f59e0b;
@@ -358,35 +335,6 @@ cursor:pointer;
     display:flex;
     align-items:center;
     gap:20px;
-}
-
-.btn-blue{
-
-background:#3b82f6;
-color:white;
-padding:12px 20px;
-border-radius:10px;
-text-decoration:none;
-font-weight:500;
-display:inline-flex;
-align-items:center;
-
-}
-
-.btn-blue:hover{
-
-background:#2563eb;
-
-}
-
-.table-container{
-    overflow-x:auto;
-    margin-top:20px;
-}
-
-.table-admin{
-    width:100%;
-    border-collapse:collapse;
 }
 
 .table-admin th{
@@ -427,7 +375,6 @@ background:#2563eb;
 
 }
 
-
 /* tombol hapus */
 .btn-delete{
 
@@ -464,13 +411,6 @@ margin-top:25px;
 }
 
 /* FORM */
-
-.form-group{
-
-display:flex;
-flex-direction:column;
-
-}
 
 .form-group label{
 
@@ -524,30 +464,6 @@ background:#dc2626;
 
 }
 
-.btn-green{
-
-background:#22c55e;
-color:white;
-padding:12px 22px;
-border:none;
-border-radius:10px;
-font-size:15px;
-font-weight:600;
-cursor:pointer;
-transition:0.3s;
-display:inline-flex;
-align-items:center;
-justify-content:center;
-text-decoration:none;
-
-}
-
-.btn-green:hover{
-
-background:#16a34a;
-transform:translateY(-2px);
-
-}
 /* container semua tombol dan form */
 
 .form-container{
@@ -562,14 +478,6 @@ margin-top:20px;
 }
 
 /* masing-masing form */
-
-.inline-form{
-
-display:flex;
-align-items:center;
-gap:10px;
-
-}
 
 /* tombol tambah */
 
@@ -588,3 +496,182 @@ padding:8px;
 
 }
 
+/* =========================
+   CARD
+========================= */
+
+.card-page{
+    background:#fff;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+    margin-top:20px;
+}
+
+.card-page p{
+    color:#555;
+    margin-bottom:25px;
+}
+
+/* =========================
+   SEARCH
+========================= */
+
+.inline-form input{
+    width:250px;
+    padding:12px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    outline:none;
+}
+
+.inline-form input:focus{
+    border-color:#22c55e;
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+/* =========================
+   TABLE
+========================= */
+
+.table-admin th{
+    background:#27ae60;
+    color:#fff;
+    padding:16px;
+    text-align:center;
+}
+
+.table-admin td{
+    padding:16px;
+    text-align:center;
+    border-bottom:1px solid #e5e7eb;
+}
+
+.table-admin tr:hover{
+    background:#f8fafc;
+}
+
+/* =========================
+   HEADER TABLE
+========================= */
+
+.table-header h3{
+    margin:0;
+}
+
+/* =========================
+   PAGINATION
+========================= */
+
+.custom-pagination{
+    display:flex;
+    justify-content:flex-end;
+}
+
+.custom-pagination nav{
+    display:flex;
+    align-items:center;
+}
+
+.custom-pagination svg{
+    width:18px;
+    height:18px;
+}
+
+.custom-pagination p{
+    margin-right:15px;
+    color:#666;
+}
+
+.custom-pagination span,
+.custom-pagination a{
+    padding:8px 12px;
+    border-radius:8px;
+    text-decoration:none;
+    margin:0 3px;
+}
+
+.custom-pagination a{
+    background:#f3f4f6;
+    color:#333;
+}
+
+.custom-pagination a:hover{
+    background:#22c55e;
+    color:#fff;
+}
+
+.custom-pagination span[aria-current="page"]{
+    background:#22c55e;
+    color:#fff;
+}
+
+/* Kept final definition */
+.table-admin{
+    width:100%;
+    border-collapse:collapse;
+}
+
+/* Kept final definition */
+.table-container{
+    overflow-x:auto;
+}
+
+/* Kept final definition */
+.inline-form{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:25px;
+    flex-wrap:wrap;
+}
+
+/* Kept final definition */
+.btn-blue{
+    background:#3b82f6;
+    color:#fff;
+    padding:12px 22px;
+    border-radius:10px;
+    text-decoration:none;
+}
+
+/* Kept final definition */
+.btn-blue:hover{
+    background:#2563eb;
+}
+
+/* Kept final definition */
+.btn-green{
+    background:#22c55e;
+    color:#fff;
+    padding:12px 22px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    text-decoration:none;
+    font-weight:600;
+}
+
+/* Kept final definition */
+.btn-green:hover{
+    background:#16a34a;
+}
+
+/* Kept final definition */
+.table-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:25px 0;
+}
+
+/* Kept final definition */
+.form-group{
+
+display:flex;
+flex-direction:column;
+
+}
